@@ -266,7 +266,13 @@ async function api(path, params){
   if (cache[path+qs]) return cache[path+qs];
   const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${qs}`);
   const j = await r.json();
-  if (j.error) throw new Error(j.error.message);
+  if (j.error){
+    // a broken key saved on this device: drop it and fall back to the site's shared key
+    if (cfg.apiKey && apiKey !== cfg.apiKey && [400,403].includes(j.error.code)){
+      store.set('apiKey',''); apiKey = cfg.apiKey; return api(path, params);
+    }
+    throw new Error(j.error.message);
+  }
   return cache[path+qs] = j;
 }
 function fromItem(it){
