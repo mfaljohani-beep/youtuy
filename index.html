@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="يوتيوي">
+<meta name="theme-color" content="#0f0f0f">
+<title>يوتيوي</title>
+<style>
+  :root{
+    --bg:#0f0f0f; --raised:#212121; --chip:#272727; --chiph:#3f3f3f; --line:#303030;
+    --text:#f1f1f1; --muted:#aaaaaa; --accent:#3ea6ff; --side:240px; --hh:56px;
+  }
+  body.light{ --bg:#ffffff; --raised:#f2f2f2; --chip:#f2f2f2; --chiph:#e5e5e5; --line:#e5e5e5; --text:#0f0f0f; --muted:#606060; --accent:#065fd4 }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Roboto","SF Arabic",-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;font-size:14px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:none}
+  svg{width:24px;height:24px;fill:currentColor;flex:none}
+  .ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+  .ib:hover{background:var(--chip)}
+
+  /* top bar */
+  header{position:fixed;top:0;inset-inline:0;height:calc(var(--hh) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--bg);z-index:10}
+  .start,.end{display:flex;align-items:center;gap:8px;min-width:0}
+  .logo{display:flex;align-items:center;gap:4px;font-weight:700;font-size:19px;letter-spacing:-.3px;cursor:pointer;padding:0 8px}
+  .mark{width:30px;height:21px;border-radius:6px;display:grid;place-items:center;background:#ff3d71;color:#fff;font-size:13px;font-weight:900}
+  .center{flex:0 1 640px;display:flex;align-items:center;gap:12px}
+  .search{flex:1;display:flex;height:40px}
+  .search input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-inline-end:none;
+    border-radius:0 40px 40px 0;padding:0 16px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .search button{width:64px;background:var(--raised);border:1px solid var(--line);border-radius:40px 0 0 40px;display:grid;place-items:center}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#7b5cff;color:#fff;display:grid;place-items:center;font-weight:700}
+
+  /* sidebar */
+  aside{position:fixed;top:calc(var(--hh) + env(safe-area-inset-top));bottom:0;right:0;width:var(--side);overflow-y:auto;padding:12px;z-index:9;background:var(--bg)}
+  aside::-webkit-scrollbar{width:8px} aside::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+  aside:hover::-webkit-scrollbar-thumb{background:var(--chiph)}
+  .si{display:flex;align-items:center;gap:24px;width:100%;height:40px;padding:0 12px;border-radius:10px;text-align:right;white-space:nowrap;overflow:hidden}
+  .si:hover{background:var(--chip)}
+  .si.on{background:var(--chip);font-weight:600}
+  .si img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--chip)}
+  .sh{padding:6px 12px;font-size:16px;font-weight:600;margin-top:4px}
+  .sep{height:1px;background:var(--line);margin:12px 0}
+  body.mini{--side:72px}
+  body.mini .si{flex-direction:column;gap:6px;height:74px;justify-content:center;font-size:10px;padding:0}
+  body.mini .hidemini{display:none}
+
+  /* main */
+  main{margin-top:calc(var(--hh) + env(safe-area-inset-top));margin-inline-start:var(--side);padding:0 24px 40px;min-height:100vh}
+  .chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:5;background:var(--bg);display:flex;gap:12px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{background:var(--chip);border-radius:8px;padding:0 12px;height:32px;white-space:nowrap;font-weight:500}
+  .chip:hover{background:var(--chiph)}
+  .chip.on{background:var(--text);color:var(--bg)}
+  h2{font-size:20px;margin:20px 0 16px;display:flex;align-items:center;gap:12px}
+  .grid{display:grid;gap:40px 16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-top:12px}
+  .card{cursor:pointer}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--chip)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .card:hover .thumb{border-radius:0;transition:border-radius .2s .3s}
+  .dur{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:500;padding:1px 4px;border-radius:4px;direction:ltr}
+  .dur.live{background:#cc0000}
+  .prog{position:absolute;bottom:0;right:0;left:0;height:4px;background:rgba(255,255,255,.3)}
+  .prog i{display:block;height:100%;background:#ff0033}
+  .meta{display:flex;gap:12px;padding-top:12px}
+  .cav{width:36px;height:36px;border-radius:50%;flex:none;background:var(--chip);object-fit:cover}
+  .meta .tx{flex:1;min-width:0}
+  .meta .t{font-weight:500;font-size:16px;line-height:22px;max-height:44px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .c{color:var(--muted);font-size:14px;line-height:20px;margin-top:4px}
+  .meta .c a{display:block}
+  a.ch{cursor:pointer;color:var(--muted);text-decoration:none} a.ch:hover{color:var(--text)}
+  .more{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;opacity:0}
+  .card:hover .more{opacity:1} .more:hover{background:var(--chip)}
+  @media (hover:none){.more{opacity:1}}
+  .empty{text-align:center;color:var(--muted);padding:80px 20px;line-height:1.9;font-size:15px}
+  .empty svg{width:96px;height:96px;opacity:.5}
+  .btn{background:var(--chip);border-radius:18px;height:36px;padding:0 16px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{background:var(--chiph)}
+  .btn svg{width:22px;height:22px}
+  .btn.sub{background:var(--text);color:var(--bg)}
+  .btn.sub:hover{opacity:.85}
+  .btn.blue{background:var(--accent);color:#0f0f0f}
+
+  /* watch */
+  .watch{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 402px;padding-top:24px;max-width:1750px;margin:auto}
+  body.watching main{margin-inline-start:0}
+  body.watching aside{display:none}
+  @media (max-width:1016px){.watch{grid-template-columns:1fr}}
+  .player{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+  .player iframe{width:100%;height:100%;border:0;display:block}
+  .wtitle{font-size:20px;font-weight:700;line-height:28px;margin:12px 0 0}
+  .wrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px}
+  .owner{display:flex;align-items:center;gap:12px}
+  .owner .cav{width:40px;height:40px;cursor:pointer}
+  .owner .n{font-weight:600;font-size:16px;cursor:pointer}
+  .owner .s{color:var(--muted);font-size:12px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn.on{background:var(--text);color:var(--bg)}
+  .desc{background:var(--chip);border-radius:12px;padding:12px;margin-top:12px;line-height:20px;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:hidden;cursor:pointer}
+  .desc.open{max-height:none}
+  .desc b{display:block;margin-bottom:4px}
+  .side .row{display:flex;gap:8px;cursor:pointer;margin-bottom:8px}
+  .side .row .thumb{width:168px;flex:none;border-radius:8px}
+  .side .row .t{font-size:14px;font-weight:500;line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .side .row .c{color:var(--muted);font-size:12px;line-height:18px;margin-top:4px}
+
+  /* channel */
+  .banner{aspect-ratio:6.2/1;border-radius:16px;background:center/cover var(--chip);margin-top:16px}
+  .chhead{display:flex;gap:24px;align-items:center;margin:24px 0 8px;flex-wrap:wrap}
+  .chhead img{width:160px;height:160px;border-radius:50%;object-fit:cover;background:var(--chip)}
+  .chhead .n{font-size:36px;font-weight:700;line-height:1.2}
+  .chhead .c{color:var(--muted);margin:8px 0;line-height:20px}
+  .tabsline{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .tabsline span{padding:12px 0;font-weight:600;border-bottom:2px solid var(--text)}
+  .chrow{display:flex;gap:16px;overflow-x:auto;padding:16px 0}
+  .chcard{flex:none;width:136px;text-align:center;cursor:pointer}
+  .chcard img{width:104px;height:104px;border-radius:50%;object-fit:cover;background:var(--chip);display:block;margin:0 auto 8px}
+  .chcard .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chcard .c{color:var(--muted);font-size:12px}
+  .chres{display:flex;align-items:center;gap:32px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .chres img{width:136px;height:136px;border-radius:50%;object-fit:cover;margin-inline:64px}
+
+  /* modal, menu, toast */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .scrim.show{display:flex}
+  .modal{background:var(--raised);border-radius:12px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow:auto}
+  .modal h3{margin:0 0 16px;font-size:16px}
+  .modal input[type=text]{width:100%;background:transparent;border:none;border-bottom:1px solid var(--muted);padding:8px 0;margin:4px 0 16px;outline:none}
+  .modal input[type=text]:focus{border-color:var(--accent)}
+  .modal p{color:var(--muted);font-size:12px;line-height:18px;margin:-8px 0 14px}
+  .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .modal label.r{display:flex;align-items:center;gap:12px;padding:8px 0}
+  .menu{position:fixed;z-index:60;background:var(--raised);border-radius:12px;padding:8px 0;min-width:240px;display:none;box-shadow:0 4px 32px rgba(0,0,0,.4)}
+  .menu button{display:flex;align-items:center;gap:16px;width:100%;text-align:right;padding:0 16px;height:36px}
+  .menu button:hover{background:var(--chiph)}
+  .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:24px;background:var(--text);color:var(--bg);
+    padding:14px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
+  .toast.show{opacity:1}
+
+  /* mobile */
+  .bottom{display:none}
+  .show-m{display:none !important}
+  @media (max-width:800px){
+    aside{display:none}
+    main{margin-inline-start:0;padding:0 0 calc(64px + env(safe-area-inset-bottom))}
+    .grid{grid-template-columns:1fr;gap:20px}
+    .card .thumb{border-radius:0}
+    .meta{padding:12px}
+    .chips,h2{padding-inline:12px}
+    .chips{padding-block:8px}
+    header{padding-inline:8px;gap:4px}
+    .logo{font-size:17px}
+    .center{display:none}
+    header.searching .center{display:flex;position:absolute;inset-inline:8px;background:var(--bg);height:var(--hh)}
+    header.searching .start,header.searching .end{visibility:hidden}
+    .hide-m{display:none}
+    .show-m{display:grid !important}
+    .bottom{display:flex;position:fixed;bottom:0;inset-inline:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+      background:var(--bg);border-top:1px solid var(--line);z-index:10}
+    .bottom button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px}
+    .bottom button.on svg{transform:scale(1.05)}
+    .watch{padding-top:0;gap:12px}
+    .player{border-radius:0;position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:4}
+    .watch > div:first-child > :not(.player){margin-inline:12px}
+    .side{padding:0 12px}
+    .chhead img{width:72px;height:72px} .chhead .n{font-size:22px} .chhead{gap:16px;padding:0 12px}
+    .banner{border-radius:12px;margin:12px}
+    .tabsline{padding:0 12px}
+    .chres img{width:72px;height:72px;margin-inline:12px}
+  }
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="start">
+    <button class="ib hide-m" id="menuBtn" title="القائمة"><svg viewBox="0 0 24 24"><path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"/></svg></button>
+    <div class="logo" id="logo"><div class="mark">ي</div>يوتيوي</div>
+  </div>
+  <div class="center">
+    <button class="ib show-m" id="closeSearch"><svg viewBox="0 0 24 24"><path d="M12 4l1.4 1.4L7.8 11H20v2H7.8l5.6 5.6L12 20l-8-8z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+    <form class="search" id="searchForm">
+      <input id="q" placeholder="بحث" autocomplete="off">
+      <button type="submit" title="بحث"><svg viewBox="0 0 24 24"><path d="M16.3 15.6 21 20.3l-.7.7-4.7-4.7c-1.4 1.1-3.1 1.7-4.8 1.7-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8c0 1.7-.6 3.4-1.5 4.6zM10.8 4C7 4 4 7 4 10.8s3 6.8 6.8 6.8 6.8-3 6.8-6.8S14.5 4 10.8 4z"/></svg></button>
+    </form>
+  </div>
+  <div class="end">
+    <button class="ib show-m" id="openSearch"><svg viewBox="0 0 24 24"><path d="M16.3 15.6 21 20.3l-.7.7-4.7-4.7c-1.4 1.1-3.1 1.7-4.8 1.7-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8c0 1.7-.6 3.4-1.5 4.6zM10.8 4C7 4 4 7 4 10.8s3 6.8 6.8 6.8 6.8-3 6.8-6.8S14.5 4 10.8 4z"/></svg></button>
+    <button class="ib" id="themeBtn" title="الوضع الفاتح/الداكن"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button>
+    <button class="ib" id="settingsBtn" title="الإعدادات"><div class="avatar">أ</div></button>
+  </div>
+</header>
+
+<aside id="side"></aside>
+<main id="view"></main>
+<nav class="bottom" id="bottom"></nav>
+
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="menu" id="menu"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem('yt_'+k)) ?? d }catch{ return d } },
+  set(k, v){ localStorage.setItem('yt_'+k, JSON.stringify(v)) }
+};
+let videos   = store.get('videos', {});
+let lists    = store.get('lists', {fav:{name:'المفضلة',ids:[]}, later:{name:'المشاهدة لاحقًا',ids:[]}});
+let history  = store.get('history', []);
+let progress = store.get('progress', {});
+let subs     = store.get('subs', {});
+let apiKey   = store.get('apiKey', '');
+let region   = store.get('region', 'SA');
+let view = {name:'home', cat:''}, lastResults = [], lastChannels = [], lastQuery = '';
+let player = null, progTimer = null;
+const cache = {}, avatars = store.get('avatars', {});
+if (store.get('light', false)) document.body.classList.add('light');
+if (store.get('mini', false)) document.body.classList.add('mini');
+
+function save(){ for (const k of ['videos','lists','history','progress','subs']) store.set(k, eval(k)) }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2000) }
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const decTA = document.createElement('textarea');
+const dec = s => (decTA.innerHTML = s ?? '', decTA.value);
+const fmtNum = n => { n=+n; if (!n && n!==0) return ''; if (n>=1e9) return (n/1e9).toFixed(1).replace('.0','')+' مليار'; if (n>=1e6) return (n/1e6).toFixed(1).replace('.0','')+' مليون'; if (n>=1e3) return (n/1e3).toFixed(1).replace('.0','')+' ألف'; return String(n) };
+const ago = iso => { if(!iso) return ''; const d=(Date.now()-new Date(iso))/1000;
+  for (const [s,n] of [[31536000,'سنة'],[2592000,'شهر'],[604800,'أسبوع'],[86400,'يوم'],[3600,'ساعة'],[60,'دقيقة']]) if (d>=s) return 'قبل '+Math.floor(d/s)+' '+n; return 'الآن' };
+const fmtDur = iso => { if (!iso) return ''; if (iso==='P0D') return 'LIVE';
+  const m = iso.match(/PT?(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); if (!m) return '';
+  const h = (+m[1]||0)*24 + (+m[2]||0), mi = +m[3]||0, s = +m[4]||0;
+  return (h? h+':'+String(mi).padStart(2,'0') : mi) + ':' + String(s).padStart(2,'0') };
+
+/* ---------- icons ---------- */
+const I = {
+  home:'<path d="M4 10v11h6v-6h4v6h6V10l-8-7z"/>',
+  subs:'<path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"/>',
+  lib:'<path d="M11 7l6 3.5-6 3.5V7zm7 13H4V6H3v15h15v-1zm3-2H6V3h15v15zM7 17h13V4H7v13z"/>',
+  hist:'<path d="M14.97 16.95 10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM22 12c0 5.51-4.49 10-10 10S2 17.51 2 12h1c0 4.96 4.04 9 9 9s9-4.04 9-9-4.04-9-9-9C8.81 3 5.92 4.64 4.28 7.38c-.11.18-.22.37-.31.56L3.94 8H8v1H1.96V3h1v4.74c.04-.09.07-.17.11-.25.11-.22.23-.42.35-.63C5.22 3.86 8.51 2 12 2c5.51 0 10 4.49 10 10z"/>',
+  later:'<path d="M14.97 16.95 10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM12 3c-4.96 0-9 4.04-9 9s4.04 9 9 9 9-4.04 9-9-4.04-9-9-9m0-1c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"/>',
+  like:'<path d="M18.77 11h-4.23l1.52-4.94C16.38 5.03 15.54 4 14.38 4c-.58 0-1.14.24-1.52.65L7 11H3v10h4h1h9.43c1.06 0 1.98-.67 2.19-1.61l1.34-6C21.23 12.15 20.18 11 18.77 11zM7 20H4v-8h3v8zm12.98-6.83-1.34 6c-.1.48-.61.83-1.21.83H8v-8.61l5.6-6.06c.18-.2.5-.33.78-.33.26 0 .5.11.63.3.07.1.15.26.09.47l-1.52 4.94-.4 1.29h5.58c.41 0 .8.17 1.03.46.13.15.26.4.19.71z"/>',
+  list:'<path d="M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v1h12V7zM2 12h8v-1H2v1zm0 4h8v-1H2v1z"/>',
+  share:'<path d="M15 5.63 20.66 12 15 18.37V14h-1c-3.96 0-7.14 1-9.75 3.09 1.84-4.07 5.11-6.4 9.89-7.1l.86-.13V5.63M14 3v6C6.22 10.13 3.11 15.33 2 21c2.78-3.97 6.44-6 12-6v6l8-9-8-9z"/>',
+  dots:'<path d="M12 16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zM10.5 12c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5zm0-6c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5z"/>',
+  trash:'<path d="M11 17H9V8h2v9zm4-9h-2v9h2V8zm4-4v1h-1v16H6V5H5V4h4V3h6v1h4zm-2 1H7v15h10V5z"/>',
+  bell:'<path d="M10 20h4c0 1.1-.9 2-2 2s-2-.9-2-2zm10-2.65V19H4v-1.65l2-1.88v-5.15C6 7.4 7.56 5.1 10 4.34v-.38c0-1.42 1.49-2.5 2.99-1.76.65.32 1.01 1.03 1.01 1.76v.39c2.44.75 4 3.06 4 5.98v5.15l2 1.87z"/>',
+  key:'<path d="M7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm5.65-4A5.99 5.99 0 0 0 1 12a5.99 5.99 0 0 0 11.65 2H17v4h4v-4h2v-4H12.65z"/>',
+  gear:'<path d="M12 9.5c1.38 0 2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5-2.5-1.12-2.5-2.5 1.12-2.5 2.5-2.5m0-1c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zM13.22 3l.55 2.2.13.51.5.18c.61.23 1.19.56 1.72.98l.4.32.5-.14 2.17-.62 1.22 2.11-1.63 1.59-.37.36.08.51c.05.32.08.64.08.98s-.03.66-.08.98l-.08.51.37.36 1.63 1.59-1.22 2.11-2.17-.62-.5-.14-.4.32c-.53.43-1.11.76-1.72.98l-.5.18-.13.51-.55 2.24h-2.44l-.55-2.2-.13-.51-.5-.18c-.6-.23-1.18-.56-1.72-.99l-.4-.32-.5.14-2.17.62-1.21-2.12 1.63-1.59.37-.36-.08-.51c-.05-.32-.08-.65-.08-.98s.03-.66.08-.98l.08-.51-.37-.36L3.6 8.56l1.22-2.11 2.17.62.5.14.4-.32c.53-.44 1.11-.77 1.72-.99l.5-.18.13-.51.54-2.21h2.44M14 2h-4l-.74 2.96c-.73.27-1.4.66-2 1.14l-2.92-.83-2 3.46 2.19 2.13c-.06.37-.09.75-.09 1.14s.03.77.09 1.14l-2.19 2.13 2 3.46 2.92-.83c.6.48 1.27.87 2 1.14L10 22h4l.74-2.96c.73-.27 1.4-.66 2-1.14l2.92.83 2-3.46-2.19-2.13c.06-.37.09-.75.09-1.14s-.03-.77-.09-1.14l2.19-2.13-2-3.46-2.92.83c-.6-.48-1.27-.87-2-1.14L14 2z"/>',
+  play:'<path d="M10 8l6 4-6 4V8zm11-5v18H3V3h18zm-1 1H4v16h16V4z"/>',
+  fire:'<path d="M19 3.87v9.77C19 17.7 15.86 21 12 21s-7-3.3-7-7.37v-.13c0-1.06.22-2.13.62-3.09.5-1.19 1.29-2.21 2.27-2.97.85-.66 1.83-1.14 2.87-1.65.39-.19.77-.38 1.15-.58.36-.19.72-.38 1.08-.56v3.22l1.55-1.04L19 3.87M20 2l-6 4V3c-.85.44-1.7.88-2.55 1.33-1.41.74-2.9 1.34-4.17 2.32-1.13.87-2.02 2.05-2.58 3.37-.46 1.09-.7 2.29-.7 3.48v.14C4 18.26 7.58 22 12 22s8-3.74 8-8.36V2zM9.45 12.89 14 10v5.7c0 1.82-1.34 3.3-3 3.3s-3-1.47-3-3.3c0-1.19.58-2.23 1.45-2.81z"/>',
+};
+const ic = (n, sz) => `<svg viewBox="0 0 24 24"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${I[n]}</svg>`;
+
+/* ---------- api ---------- */
+async function api(path, params){
+  if (!apiKey) throw new Error('no key');
+  const qs = new URLSearchParams({...params, key: apiKey}).toString();
+  if (cache[path+qs]) return cache[path+qs];
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${qs}`);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return cache[path+qs] = j;
+}
+function fromItem(it){
+  const sn = it.snippet || {};
+  const id = typeof it.id === 'string' ? it.id : (it.id?.videoId || sn.resourceId?.videoId);
+  return {id, title: dec(sn.title), channel: dec(sn.videoOwnerChannelTitle || sn.channelTitle),
+    channelId: sn.videoOwnerChannelId || sn.channelId, published: sn.publishedAt,
+    views: it.statistics?.viewCount, likes: it.statistics?.likeCount, dur: it.contentDetails?.duration,
+    live: sn.liveBroadcastContent==='live', desc: sn.description};
+}
+// fill durations/views for search & playlist results, and channel avatars
+async function enrich(items){
+  if (!apiKey || !items.length) return items;
+  const need = items.filter(v=>!v.dur).map(v=>v.id);
+  for (let i=0;i<need.length;i+=50){
+    try{ const j = await api('videos',{part:'contentDetails,statistics,snippet',id:need.slice(i,i+50).join(',')});
+      for (const it of j.items){ const f = fromItem(it); const t = items.find(v=>v.id===it.id); if (t) Object.assign(t,{dur:f.dur,views:f.views,likes:f.likes,live:f.live,published:t.published||f.published,desc:f.desc}) } }catch{}
+  }
+  const chs = [...new Set(items.map(v=>v.channelId).filter(c=>c && !avatars[c]))];
+  for (let i=0;i<chs.length;i+=50){
+    try{ const j = await api('channels',{part:'snippet',id:chs.slice(i,i+50).join(',')});
+      for (const c of j.items) avatars[c.id] = c.snippet.thumbnails?.default?.url; store.set('avatars',avatars) }catch{}
+  }
+  return items;
+}
+function parseId(s){
+  s = s.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try{
+    const u = new URL(s.startsWith('http') ? s : 'https://'+s);
+    if (!/youtu/.test(u.hostname)) return null;
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1,12);
+    if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0,11);
+    const m = u.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{11})/);
+    if (m) return m[2];
+  }catch{}
+  return null;
+}
+async function addVideo(id, info){
+  const keep = ['title','channel','channelId'];
+  if (!videos[id]) videos[id] = {id, title:'', channel:'', channelId:'', added: Date.now()};
+  if (info?.title) for (const k of keep) if (info[k]) videos[id][k] = info[k];
+  save();
+  return videos[id];
+}
+async function videoDetails(id, info){
+  if (info?.dur && info?.desc!==undefined) return info;
+  if (apiKey){
+    try{ const j = await api('videos',{part:'snippet,statistics,contentDetails',id}); if (j.items[0]) return {...info, ...fromItem(j.items[0])} }catch{}
+  }
+  try{
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v='+id)}`);
+    if (r.ok){ const j = await r.json(); return {...info, id, title:j.title, channel:j.author_name} }
+  }catch{}
+  return {...info, id, title: info?.title || videos[id]?.title || 'مقطع'};
+}
+
+/* ---------- sidebar & bottom nav ---------- */
+const isOn = (n, extra) => view.name===n && (extra===undefined || view.key===extra);
+function renderNav(){
+  const si = (n, icon, label, on, extra='') => `<button class="si ${on?'on':''}" data-go="${n}" ${extra}>${icon}<span>${esc(label)}</span></button>`;
+  let h = si('home', ic('home'), 'الرئيسية', isOn('home'))
+        + si('subs', ic('subs'), 'الاشتراكات', isOn('subs'))
+        + `<div class="sep hidemini"></div><div class="hidemini">`
+        + `<div class="sh">أنت</div>`
+        + si('history', ic('hist'), 'السجل', isOn('history'))
+        + si('library', ic('lib'), 'مكتبتي', isOn('library'))
+        + si('list', ic('later'), 'المشاهدة لاحقًا', isOn('list','later'), 'data-key="later"')
+        + si('list', ic('like'), 'المفضلة', isOn('list','fav'), 'data-key="fav"');
+  for (const k in lists) if (!['fav','later'].includes(k)) h += si('list', ic('list'), lists[k].name, isOn('list',k), `data-key="${k}"`);
+  h += si('newlist', ic('list'), 'قائمة جديدة', false);
+  const chans = Object.values(subs);
+  if (chans.length){
+    h += `<div class="sep"></div><div class="sh">الاشتراكات</div>`;
+    for (const c of chans) h += `<button class="si ${isOn('channel',c.id)?'on':''}" data-ch="${esc(c.id)}"><img src="${esc(c.thumb||'')}" alt=""><span>${esc(c.title)}</span></button>`;
+  }
+  h += `<div class="sep"></div>` + si('settings', ic('gear'), 'الإعدادات', false) + `</div>`;
+  $('#side').innerHTML = h;
+  $('#bottom').innerHTML = [['home','home','الرئيسية'],['subs','subs','الاشتراكات'],['history','hist','السجل'],['library','lib','أنت']]
+    .map(([n,i,l])=>`<button data-go="${n}" class="${isOn(n)?'on':''}">${ic(i)}${l}</button>`).join('');
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const n = b.dataset.go;
+    if (n==='newlist') return newListDialog();
+    if (n==='settings') return settingsDialog();
+    go({name:n, key:b.dataset.key});
+  });
+  $('#side').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go({name:'channel', key:b.dataset.ch}));
+}
+function go(v){ view = v; window.scrollTo({top:0}); render() }
+$('#logo').onclick = ()=>go({name:'home'});
+$('#menuBtn').onclick = ()=>{ document.body.classList.toggle('mini'); store.set('mini', document.body.classList.contains('mini')) };
+$('#themeBtn').onclick = ()=>{ document.body.classList.toggle('light'); store.set('light', document.body.classList.contains('light')) };
+$('#openSearch').onclick = ()=>{ $('#hdr').classList.add('searching'); $('#q').focus() };
+$('#closeSearch').onclick = ()=>$('#hdr').classList.remove('searching');
+
+/* ---------- cards ---------- */
+function card(v){
+  const p = progress[v.id], d = v.live ? 'LIVE' : fmtDur(v.dur);
+  const av = avatars[v.channelId];
+  return `<div class="card" data-id="${v.id}">
+    <div class="thumb"><img loading="lazy" src="${thumb(v.id)}" alt="">
+      ${d?`<span class="dur ${d==='LIVE'?'live':''}">${d==='LIVE'?'مباشر':d}</span>`:''}
+      ${p?`<div class="prog"><i style="width:${Math.round(p*100)}%"></i></div>`:''}</div>
+    <div class="meta">
+      ${v.channelId?`<img class="cav" data-ch="${esc(v.channelId)}" src="${esc(av||'')}" alt="" ${av?'':'style="visibility:hidden"'}>`:''}
+      <div class="tx"><div class="t">${esc(v.title)}</div>
+        <div class="c">${v.channelId?`<a class="ch" data-ch="${esc(v.channelId)}">${esc(v.channel)}</a>`:esc(v.channel)}
+        ${[v.views?fmtNum(v.views)+' مشاهدة':'', ago(v.published)].filter(Boolean).join(' • ')}</div></div>
+      <button class="more" data-more="${v.id}">${ic('dots')}</button>
+    </div></div>`;
+}
+function bindCards(root){
+  root.querySelectorAll('.card').forEach(c=>c.onclick=e=>{
+    if (e.target.closest('[data-more]')) return;
+    const ch = e.target.closest('[data-ch]');
+    if (ch) return go({name:'channel', key:ch.dataset.ch});
+    openVideo(c.dataset.id);
+  });
+  root.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); showMenu(b.dataset.more, e) });
+  root.querySelectorAll('.chcard,.chres').forEach(c=>c.onclick=()=>go({name:'channel', key:c.dataset.ch}));
+}
+const findInfo = id => lastResults.find(x=>x.id===id) || videos[id] || {id};
+const emptyBox = (icon, msg, btn='') => `<div class="empty">${ic(icon)}<div>${msg}</div>${btn}</div>`;
+const needKey = emptyBox('key', 'لسحب المقاطع والقنوات من يوتيوب، أضف مفتاح YouTube Data API من الإعدادات.', `<button class="btn blue" style="margin-top:16px" onclick="settingsDialog()">فتح الإعدادات</button>`);
+const skeleton = `<div class="grid">${Array(12).fill('<div><div class="thumb"></div><div class="meta"><div class="cav"></div><div class="tx"><div style="height:16px;background:var(--chip);border-radius:4px;width:90%"></div><div style="height:14px;background:var(--chip);border-radius:4px;width:60%;margin-top:10px"></div></div></div></div>').join('')}</div>`;
+
+/* ---------- views ---------- */
+function render(){
+  stopPlayer();
+  document.body.classList.remove('watching');
+  renderNav();
+  const n = view.name;
+  if (n==='home') return renderHome();
+  if (n==='subs') return renderSubs();
+  if (n==='channel') return renderChannel(view.key);
+  if (n==='search') return renderSearch();
+  const v = $('#view');
+  let arr = [], title = '', empty = '', extra = '';
+  if (n==='library'){
+    const sec = (t, ids, k) => { const a = ids.map(i=>videos[i]).filter(Boolean).slice(0,8); return a.length ? `<h2>${esc(t)} <button class="btn" data-open="${k}">عرض الكل</button></h2><div class="grid">${a.map(card).join('')}</div>` : '' };
+    let h = sec('السجل', history, 'history:') + sec('المشاهدة لاحقًا', lists.later.ids, 'list:later') + sec('المفضلة', lists.fav.ids, 'list:fav');
+    for (const k in lists) if (!['fav','later'].includes(k)) h += sec(lists[k].name, lists[k].ids, 'list:'+k);
+    const saved = Object.values(videos).sort((a,b)=>b.added-a.added);
+    v.innerHTML = h || emptyBox('lib', 'مكتبتك فارغة. شاهد مقاطع واحفظها من زر ⋮ لتظهر هنا.');
+    bindCards(v);
+    v.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ const [nm,k]=b.dataset.open.split(':'); go({name:nm, key:k||undefined}) });
+    return;
+  }
+  if (n==='history'){ arr = history.map(id=>videos[id]).filter(Boolean); title='سجل المشاهدة'; empty = emptyBox('hist','لم تشاهد شيئًا بعد.');
+    if (arr.length) extra = `<button class="btn" id="clr">${ic('trash')}مسح السجل</button>` }
+  if (n==='list' && lists[view.key]){ const L = lists[view.key]; arr = L.ids.map(id=>videos[id]).filter(Boolean); title = L.name; empty = emptyBox('list','القائمة فارغة.');
+    if (!['fav','later'].includes(view.key)) extra = `<button class="btn" id="dl">${ic('trash')}حذف القائمة</button>` }
+  v.innerHTML = `<h2>${esc(title)} ${extra}</h2>` + (arr.length ? `<div class="grid">${arr.map(card).join('')}</div>` : empty);
+  bindCards(v);
+  $('#clr') && ($('#clr').onclick = ()=>{ if (confirm('مسح سجل المشاهدة؟')){ history=[]; progress={}; save(); render() } });
+  $('#dl')  && ($('#dl').onclick  = ()=>{ if (confirm('حذف القائمة؟')){ delete lists[view.key]; save(); go({name:'library'}) } });
+}
+
+const CATS = [['','الكل'],['10','موسيقى'],['20','ألعاب'],['17','رياضة'],['24','ترفيه'],['25','أخبار'],['23','كوميديا'],['1','أفلام ورسوم متحركة'],['28','علوم وتكنولوجيا'],['26','أسلوب حياة'],['27','تعليم'],['2','سيارات']];
+async function renderHome(){
+  const v = $('#view');
+  const cat = view.cat || '';
+  const chips = `<div class="chips">${CATS.map(([id,n])=>`<button class="chip ${cat===id?'on':''}" data-cat="${id}">${n}</button>`).join('')}</div>`;
+  const bindChips = ()=>v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ view={name:'home',cat:b.dataset.cat}; renderHome() });
+  const cont = history.filter(id=>progress[id] && progress[id]<0.95 && videos[id]).slice(0,4);
+  const contHtml = cont.length && !cat ? `<h2>تابع المشاهدة</h2><div class="grid">${cont.map(id=>card(videos[id])).join('')}</div><div class="sep" style="margin:32px 0 8px"></div>` : '';
+  if (!apiKey){ v.innerHTML = contHtml + needKey; bindCards(v); return }
+  v.innerHTML = chips + contHtml + skeleton; bindChips();
+  try{
+    const p = {part:'snippet,statistics,contentDetails', chart:'mostPopular', regionCode:region, maxResults:48};
+    if (cat) p.videoCategoryId = cat;
+    const j = await api('videos', p);
+    const items = await enrich(j.items.map(fromItem));
+    if (view.name!=='home' || (view.cat||'')!==cat) return;
+    lastResults = items;
+    v.innerHTML = chips + contHtml + `<div class="grid">${items.map(card).join('')}</div>`;
+    bindChips(); bindCards(v);
+  }catch(e){ v.innerHTML = chips + contHtml + emptyBox('fire', 'لا توجد مقاطع في هذا التصنيف أو تعذّر التحميل.<br>'+esc(e.message)); bindChips(); bindCards(v) }
+}
+async function renderSubs(){
+  const v = $('#view');
+  const chans = Object.values(subs);
+  if (!chans.length){ v.innerHTML = emptyBox('subs', 'لم تشترك في أي قناة بعد.<br>افتح أي قناة واضغط «اشتراك».'); return }
+  if (!apiKey){ v.innerHTML = needKey; return }
+  const row = `<div class="chrow">${chans.map(c=>`<div class="chcard" data-ch="${esc(c.id)}"><img src="${esc(c.thumb||'')}" alt=""><div class="n">${esc(c.title)}</div></div>`).join('')}</div>`;
+  v.innerHTML = row + `<h2>الأحدث</h2>` + skeleton; bindCards(v);
+  const feeds = await Promise.all(chans.map(c=>api('playlistItems',{part:'snippet',playlistId:'UU'+c.id.slice(2),maxResults:12}).then(j=>j.items.map(fromItem)).catch(()=>[])));
+  const items = await enrich(feeds.flat().filter(x=>x.id && x.title!=='Private video').sort((a,b)=>new Date(b.published)-new Date(a.published)).slice(0,60));
+  if (view.name!=='subs') return;
+  lastResults = items;
+  v.innerHTML = row + `<h2>الأحدث</h2><div class="grid">${items.map(card).join('')}</div>`;
+  bindCards(v);
+}
+async function renderSearch(){
+  const v = $('#view');
+  v.innerHTML = skeleton;
+  try{
+    const j = await api('search', {part:'snippet', type:'video,channel', maxResults:40, q:lastQuery, regionCode:region});
+    lastChannels = j.items.filter(it=>it.id?.channelId).slice(0,3).map(it=>({id:it.id.channelId, title:dec(it.snippet.title), thumb:it.snippet.thumbnails?.medium?.url, desc:dec(it.snippet.description)}));
+    const items = await enrich(j.items.filter(it=>it.id?.videoId).map(fromItem));
+    if (view.name!=='search') return;
+    lastResults = items;
+    v.innerHTML = lastChannels.map(c=>`<div class="chres" data-ch="${esc(c.id)}"><img src="${esc(c.thumb||'')}" alt=""><div><div style="font-size:18px;font-weight:500">${esc(c.title)}</div><div class="c" style="color:var(--muted);margin-top:6px;font-size:12px">${esc(c.desc).slice(0,140)}</div></div></div>`).join('')
+      + (items.length ? `<div class="grid">${items.map(card).join('')}</div>` : emptyBox('fire','لا توجد نتائج.'));
+    bindCards(v);
+  }catch(e){ v.innerHTML = emptyBox('fire','تعذّر البحث: '+esc(e.message)) }
+}
+async function renderChannel(chId){
+  const v = $('#view');
+  if (!apiKey){ v.innerHTML = needKey; return }
+  v.innerHTML = skeleton;
+  try{
+    const j = await api('channels', {part:'snippet,statistics,brandingSettings', id:chId});
+    const c = j.items[0]; if (!c) throw new Error('القناة غير موجودة');
+    const info = {id:chId, title:dec(c.snippet.title), thumb:c.snippet.thumbnails?.medium?.url || c.snippet.thumbnails?.default?.url};
+    avatars[chId] = c.snippet.thumbnails?.default?.url;
+    const banner = c.brandingSettings?.image?.bannerExternalUrl;
+    let items = [], next = null;
+    const draw = () => {
+      lastResults = items;
+      v.innerHTML = `${banner?`<div class="banner" style="background-image:url('${esc(banner)}=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj')"></div>`:''}
+        <div class="chhead"><img src="${esc(info.thumb)}" alt=""><div style="flex:1;min-width:200px">
+          <div class="n">${esc(info.title)}</div>
+          <div class="c">${esc(c.snippet.customUrl||'')} • ${fmtNum(c.statistics.subscriberCount)} مشترك • ${fmtNum(c.statistics.videoCount)} فيديو</div>
+          <div class="c" style="max-width:640px;max-height:40px;overflow:hidden">${esc(dec(c.snippet.description))}</div>
+          <button class="btn ${subs[chId]?'':'sub'}" id="subBtn" style="margin-top:8px">${subs[chId]?ic('bell')+'مشترك':'اشتراك'}</button>
+        </div></div>
+        <div class="tabsline"><span>الفيديوهات</span></div>
+        <div class="grid">${items.map(card).join('')}</div>
+        ${next?'<div style="text-align:center;margin:32px"><button class="btn" id="moreBtn">عرض المزيد</button></div>':''}`;
+      bindCards(v);
+      $('#subBtn').onclick = ()=>{ if (subs[chId]) delete subs[chId]; else subs[chId]=info; save(); renderNav(); toast(subs[chId]?'تمت إضافة الاشتراك':'تمت إزالة الاشتراك'); draw() };
+      $('#moreBtn') && ($('#moreBtn').onclick = load);
+    };
+    const load = async () => {
+      const p = {part:'snippet', playlistId:'UU'+chId.slice(2), maxResults:30}; if (next) p.pageToken = next;
+      const pl = await api('playlistItems', p);
+      items = items.concat(await enrich(pl.items.map(fromItem).filter(x=>x.id && x.title!=='Private video')));
+      next = pl.nextPageToken;
+      if (view.name==='channel' && view.key===chId) draw();
+    };
+    await load();
+  }catch(e){ v.innerHTML = emptyBox('subs','تعذّر فتح القناة: '+esc(e.message)) }
+}
+
+/* ---------- watch ---------- */
+async function openVideo(id){
+  view = {name:'watch', key:id};
+  stopPlayer(); renderNav();
+  document.body.classList.add('watching');
+  window.scrollTo({top:0});
+  const v = $('#view');
+  v.innerHTML = `<div class="watch"><div><div class="player"><div id="yt"></div></div></div><div class="side"></div></div>`;
+  const base = findInfo(id);
+  const pool = lastResults.filter(x=>x.id!==id).slice(0,20);
+  mountPlayer(id, ()=>pool[0]?.id);
+  const d = await videoDetails(id, base);
+  await addVideo(id, d);
+  history = [id, ...history.filter(x=>x!==id)].slice(0,500); save();
+  if (view.key!==id) return;
+  let side = pool;
+  if (!side.length && apiKey && d.channelId){
+    try{ const pl = await api('playlistItems',{part:'snippet',playlistId:'UU'+d.channelId.slice(2),maxResults:20});
+      side = await enrich(pl.items.map(fromItem).filter(x=>x.id && x.id!==id)); lastResults = [d, ...side] }catch{}
+  }
+  if (d.channelId && !avatars[d.channelId]) await enrich([d]);
+  const av = avatars[d.channelId];
+  const first = v.querySelector('.watch > div');
+  first.insertAdjacentHTML('beforeend', `
+    <div class="wtitle">${esc(d.title)}</div>
+    <div class="wrow">
+      <div class="owner">
+        ${d.channelId?`<img class="cav" id="wav" src="${esc(av||'')}" alt="">`:''}
+        <div><div class="n" id="wch">${esc(d.channel)}</div></div>
+        ${d.channelId?`<button class="btn ${subs[d.channelId]?'':'sub'}" id="wsub">${subs[d.channelId]?ic('bell')+'مشترك':'اشتراك'}</button>`:''}
+      </div>
+      <div class="acts">
+        <button class="btn ${lists.fav.ids.includes(id)?'on':''}" id="aFav">${ic('like')}${d.likes?fmtNum(d.likes):'أعجبني'}</button>
+        <button class="btn" id="aShare">${ic('share')}مشاركة</button>
+        <button class="btn ${lists.later.ids.includes(id)?'on':''}" id="aLater">${ic('later')}لاحقًا</button>
+        <button class="btn" id="aList">${ic('list')}حفظ</button>
+      </div>
+    </div>
+    ${(d.views||d.desc)?`<div class="desc" id="desc"><b>${[d.views?fmtNum(d.views)+' مشاهدة':'', ago(d.published)].filter(Boolean).join('  ')}</b>${esc(d.desc||'')}</div>`:''}`);
+  v.querySelector('.side').innerHTML = side.map(s=>`<div class="row" data-id="${s.id}">
+      <div class="thumb"><img loading="lazy" src="${thumb(s.id)}" alt="">${fmtDur(s.dur)?`<span class="dur">${s.live?'مباشر':fmtDur(s.dur)}</span>`:''}</div>
+      <div><div class="t">${esc(s.title)}</div><div class="c">${esc(s.channel)}<br>${[s.views?fmtNum(s.views)+' مشاهدة':'', ago(s.published)].filter(Boolean).join(' • ')}</div></div></div>`).join('');
+  v.querySelectorAll('.side .row').forEach(r=>r.onclick=()=>openVideo(r.dataset.id));
+  const toCh = ()=>go({name:'channel', key:d.channelId});
+  $('#wch').onclick = d.channelId ? toCh : null; $('#wav') && ($('#wav').onclick = toCh);
+  $('#aFav').onclick = e=>{ toggleList('fav',id); e.currentTarget.classList.toggle('on') };
+  $('#aLater').onclick = e=>{ toggleList('later',id); e.currentTarget.classList.toggle('on') };
+  $('#aList').onclick = ()=>pickListDialog(id);
+  $('#aShare').onclick = async()=>{ const url='https://youtu.be/'+id; try{ if (navigator.share) await navigator.share({url}); else { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط') } }catch{} };
+  $('#desc') && ($('#desc').onclick = e=>e.currentTarget.classList.toggle('open'));
+  $('#wsub') && ($('#wsub').onclick = async e=>{
+    const b = e.currentTarget;
+    if (subs[d.channelId]){ delete subs[d.channelId]; save(); b.innerHTML='اشتراك'; b.classList.add('sub'); renderNav(); toast('تمت إزالة الاشتراك'); return }
+    let info = {id:d.channelId, title:d.channel, thumb:av||''};
+    try{ const j = await api('channels',{part:'snippet',id:d.channelId}); info.thumb = j.items[0].snippet.thumbnails?.medium?.url }catch{}
+    subs[d.channelId]=info; save(); b.innerHTML=ic('bell')+'مشترك'; b.classList.remove('sub'); renderNav(); toast('تمت إضافة الاشتراك');
+  });
+}
+function loadYTApi(){
+  if (window.YT?.Player) return Promise.resolve();
+  return new Promise(res=>{
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  });
+}
+async function mountPlayer(id, nextFn){
+  await loadYTApi();
+  if (view.name!=='watch' || view.key!==id) return;
+  const resume = progress[id] && progress[id] < 0.95;
+  player = new YT.Player('yt', {
+    videoId: id, host: 'https://www.youtube-nocookie.com',
+    playerVars: {autoplay:1, rel:0, playsinline:1},
+    events: {
+      onReady: e=>{
+        if (resume){ const d=e.target.getDuration(); if(d) e.target.seekTo(progress[id]*d, true) }
+        clearInterval(progTimer);
+        progTimer = setInterval(()=>{ try{ const d=player.getDuration(), t=player.getCurrentTime(); if(d>0){ progress[id]=Math.min(1,t/d); store.set('progress',progress) } }catch{} }, 4000);
+      },
+      onStateChange: e=>{ if (e.data===YT.PlayerState.ENDED){ progress[id]=1; save(); const n = nextFn(); if (n && store.get('autonext',true)) openVideo(n) } }
+    }
+  });
+}
+function stopPlayer(){ clearInterval(progTimer); if (player){ try{ player.destroy() }catch{} player=null } }
+
+/* ---------- lists, menu, dialogs ---------- */
+function toggleList(k,id){
+  const L = lists[k].ids, i = L.indexOf(id);
+  if (i>=0){ L.splice(i,1); toast('تمت الإزالة من '+lists[k].name) } else { addVideo(id, findInfo(id)); L.unshift(id); toast('تم الحفظ في '+lists[k].name) }
+  save();
+}
+function showMenu(id, e){
+  const m = $('#menu');
+  const inList = view.name==='list' && lists[view.key];
+  m.innerHTML = `<button data-a="later">${ic('later')}${lists.later.ids.includes(id)?'إزالة من':'حفظ في'} المشاهدة لاحقًا</button>
+    <button data-a="fav">${ic('like')}${lists.fav.ids.includes(id)?'إزالة من':'حفظ في'} المفضلة</button>
+    <button data-a="list">${ic('list')}حفظ في قائمة تشغيل</button>
+    <button data-a="share">${ic('share')}مشاركة</button>
+    ${inList?`<button data-a="unlist">${ic('trash')}إزالة من ${esc(lists[view.key].name)}</button>`:''}
+    ${view.name==='history'?`<button data-a="unhist">${ic('trash')}إزالة من السجل</button>`:''}`;
+  m.style.display='block';
+  const x = Math.min(e.clientX, innerWidth-m.offsetWidth-8), y = Math.min(e.clientY, innerHeight-m.offsetHeight-8);
+  m.style.left = Math.max(8,x)+'px'; m.style.top = Math.max(8,y)+'px';
+  m.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    m.style.display='none';
+    const a = b.dataset.a;
+    if (a==='fav' || a==='later') toggleList(a,id);
+    if (a==='list'){ await addVideo(id, findInfo(id)); pickListDialog(id) }
+    if (a==='share'){ try{ await navigator.clipboard.writeText('https://youtu.be/'+id); toast('تم نسخ الرابط') }catch{} }
+    if (a==='unlist'){ lists[view.key].ids = lists[view.key].ids.filter(x=>x!==id); save(); render() }
+    if (a==='unhist'){ history = history.filter(x=>x!==id); delete progress[id]; save(); render() }
+  });
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('#menu') && !e.target.closest('[data-more]')) $('#menu').style.display='none' });
+function modal(html){ $('#modal').innerHTML = html; $('#scrim').classList.add('show') }
+function closeModal(){ $('#scrim').classList.remove('show') }
+$('#scrim').onclick = e=>{ if (e.target.id==='scrim') closeModal() };
+
+function newListDialog(cb){
+  modal(`<h3>قائمة تشغيل جديدة</h3><input type="text" id="ln" placeholder="العنوان"><div class="foot"><button class="btn" id="lx">إلغاء</button><button class="btn blue" id="lok">إنشاء</button></div>`);
+  $('#ln').focus();
+  $('#lx').onclick = closeModal;
+  $('#lok').onclick = ()=>{
+    const n = $('#ln').value.trim(); if (!n) return;
+    const k = 'l'+Date.now(); lists[k] = {name:n, ids:[]}; save(); closeModal(); renderNav();
+    if (typeof cb==='function') cb(k); else go({name:'list', key:k});
+  };
+}
+function pickListDialog(id){
+  modal(`<h3>حفظ الفيديو في…</h3>${Object.keys(lists).map(k=>`<label class="r"><input type="checkbox" data-k="${k}" ${lists[k].ids.includes(id)?'checked':''}> ${esc(lists[k].name)}</label>`).join('')}
+    <div class="foot"><button class="btn" id="pn">${ic('list')}قائمة جديدة</button><button class="btn blue" id="pd">تم</button></div>`);
+  $('#modal').querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{
+    const k = c.dataset.k;
+    if (c.checked && !lists[k].ids.includes(id)) lists[k].ids.unshift(id);
+    if (!c.checked) lists[k].ids = lists[k].ids.filter(x=>x!==id);
+    save();
+  });
+  $('#pd').onclick = closeModal;
+  $('#pn').onclick = ()=>newListDialog(k=>{ lists[k].ids.unshift(id); save(); pickListDialog(id) });
+}
+function settingsDialog(){
+  modal(`<h3>الإعدادات</h3>
+    <label>مفتاح YouTube Data API</label>
+    <input type="text" id="ak" value="${esc(apiKey)}" placeholder="AIza…" dir="ltr">
+    <p>مجاني من Google Cloud Console: أنشئ مشروعًا ← فعّل «YouTube Data API v3» ← أنشئ «API key». يُحفظ في جهازك فقط.</p>
+    <label>الدولة (رمز من حرفين)</label>
+    <input type="text" id="rg" value="${esc(region)}" placeholder="SA" dir="ltr" maxlength="2">
+    <label class="r"><input type="checkbox" id="an" ${store.get('autonext',true)?'checked':''}> تشغيل تلقائي للفيديو التالي</label>
+    <div class="foot" style="justify-content:space-between">
+      <div style="display:flex;gap:8px"><button class="btn" id="exp">تصدير</button><button class="btn" id="imp">استيراد</button></div>
+      <div style="display:flex;gap:8px"><button class="btn" id="sx">إلغاء</button><button class="btn blue" id="sok">حفظ</button></div>
+    </div>`);
+  $('#sx').onclick = closeModal;
+  $('#sok').onclick = ()=>{
+    apiKey = $('#ak').value.trim(); store.set('apiKey',apiKey);
+    region = ($('#rg').value.trim().toUpperCase() || 'SA'); store.set('region',region);
+    store.set('autonext',$('#an').checked); closeModal(); toast('تم الحفظ'); if (view.name!=='watch') render();
+  };
+  $('#exp').onclick = ()=>{
+    const blob = new Blob([JSON.stringify({videos,lists,history,progress,subs})],{type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'youtuy-backup.json'; a.click();
+  };
+  $('#imp').onclick = ()=>{
+    const i = document.createElement('input'); i.type='file'; i.accept='.json';
+    i.onchange = async()=>{ try{ const d = JSON.parse(await i.files[0].text());
+      videos=d.videos||{}; lists=d.lists||lists; history=d.history||[]; progress=d.progress||{}; subs=d.subs||{}; save(); closeModal(); render(); toast('تم الاستيراد')
+    }catch{ toast('ملف غير صالح') } };
+    i.click();
+  };
+}
+$('#settingsBtn').onclick = settingsDialog;
+
+$('#searchForm').onsubmit = e=>{
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  $('#hdr').classList.remove('searching'); $('#q').blur();
+  const id = parseId(q);
+  if (id && (q.includes('/') || q.length===11)){ $('#q').value=''; openVideo(id); return }
+  if (!apiKey){ toast('أضف مفتاح API من الإعدادات للبحث'); settingsDialog(); return }
+  lastQuery = q; go({name:'search'});
+};
+
+render();
+</script>
+</body>
+</html>
