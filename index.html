@@ -216,7 +216,9 @@ let history  = store.get('history', []);
 let progress = store.get('progress', {});
 let subs     = store.get('subs', {});
 let apiKey   = store.get('apiKey', '');
-let region   = store.get('region', 'SA');
+let region   = store.get('region', '');
+let cfg      = {};   // admin settings from config.json (edited by the site owner on GitHub)
+const hiddenCh = () => new Set(cfg.hiddenChannels || []);
 let view = {name:'home', cat:''}, lastResults = [], lastChannels = [], lastQuery = '';
 let player = null, progTimer = null;
 const cache = {}, avatars = store.get('avatars', {});
@@ -277,6 +279,8 @@ function fromItem(it){
 }
 // fill durations/views for search & playlist results, and channel avatars
 async function enrich(items){
+  const hid = hiddenCh();
+  items = items.filter(v=>!hid.has(v.channelId) && !(cfg.hiddenVideos||[]).includes(v.id));
   if (!apiKey || !items.length) return items;
   const need = items.filter(v=>!v.dur).map(v=>v.id);
   for (let i=0;i<need.length;i+=50){
@@ -433,6 +437,11 @@ async function renderHome(){
   const contHtml = cont.length && !cat ? `<h2>تابع المشاهدة</h2><div class="grid">${cont.map(id=>card(videos[id])).join('')}</div><div class="sep" style="margin:32px 0 8px"></div>` : '';
   if (!apiKey){ v.innerHTML = contHtml + needKey; bindCards(v); return }
   v.innerHTML = chips + contHtml + skeleton; bindChips();
+  let feat = '';
+  if (!cat && (cfg.featuredChannels||[]).length){
+    try{ const fj = await api('channels',{part:'snippet',id:cfg.featuredChannels.slice(0,50).join(',')});
+      feat = `<h2>قنوات مميزة</h2><div class="chrow">${fj.items.map(c=>`<div class="chcard" data-ch="${esc(c.id)}"><img src="${esc(c.snippet.thumbnails?.medium?.url||'')}" alt=""><div class="n">${esc(dec(c.snippet.title))}</div></div>`).join('')}</div>` }catch{}
+  }
   try{
     const p = {part:'snippet,statistics,contentDetails', chart:'mostPopular', regionCode:region, maxResults:48};
     if (cat) p.videoCategoryId = cat;
@@ -440,7 +449,7 @@ async function renderHome(){
     const items = await enrich(j.items.map(fromItem));
     if (view.name!=='home' || (view.cat||'')!==cat) return;
     lastResults = items;
-    v.innerHTML = chips + contHtml + `<div class="grid">${items.map(card).join('')}</div>`;
+    v.innerHTML = chips + feat + contHtml + `<div class="grid">${items.map(card).join('')}</div>`;
     bindChips(); bindCards(v);
   }catch(e){ v.innerHTML = chips + contHtml + emptyBox('fire', 'لا توجد مقاطع في هذا التصنيف أو تعذّر التحميل.<br>'+esc(e.message)); bindChips(); bindCards(v) }
 }
@@ -651,11 +660,11 @@ function pickListDialog(id){
 }
 function settingsDialog(){
   modal(`<h3>الإعدادات</h3>
-    <label>مفتاح YouTube Data API</label>
-    <input type="text" id="ak" value="${esc(apiKey)}" placeholder="AIza…" dir="ltr">
-    <p>مجاني من Google Cloud Console: أنشئ مشروعًا ← فعّل «YouTube Data API v3» ← أنشئ «API key». يُحفظ في جهازك فقط.</p>
+    ${cfg.apiKey ? '' : `<label>مفتاح YouTube Data API</label>
+    <input type="text" id="ak" value="${esc(store.get('apiKey',''))}" placeholder="AIza…" dir="ltr">
+    <p>مجاني من Google Cloud Console: أنشئ مشروعًا ← فعّل «YouTube Data API v3» ← أنشئ «API key». يُحفظ في جهازك فقط.</p>`}
     <label>الدولة (رمز من حرفين)</label>
-    <input type="text" id="rg" value="${esc(region)}" placeholder="SA" dir="ltr" maxlength="2">
+    <input type="text" id="rg" value="${esc(store.get('region','') || region)}" placeholder="SA" dir="ltr" maxlength="2">
     <label class="r"><input type="checkbox" id="an" ${store.get('autonext',true)?'checked':''}> تشغيل تلقائي للفيديو التالي</label>
     <div class="foot" style="justify-content:space-between">
       <div style="display:flex;gap:8px"><button class="btn" id="exp">تصدير</button><button class="btn" id="imp">استيراد</button></div>
@@ -663,8 +672,8 @@ function settingsDialog(){
     </div>`);
   $('#sx').onclick = closeModal;
   $('#sok').onclick = ()=>{
-    apiKey = $('#ak').value.trim(); store.set('apiKey',apiKey);
-    region = ($('#rg').value.trim().toUpperCase() || 'SA'); store.set('region',region);
+    if ($('#ak')){ const k = $('#ak').value.trim(); store.set('apiKey',k); apiKey = k || cfg.apiKey || '' }
+    const rg = $('#rg').value.trim().toUpperCase(); store.set('region',rg); region = rg || cfg.region || 'SA';
     store.set('autonext',$('#an').checked); closeModal(); toast('تم الحفظ'); if (view.name!=='watch') render();
   };
   $('#exp').onclick = ()=>{
@@ -691,7 +700,23 @@ $('#searchForm').onsubmit = e=>{
   lastQuery = q; go({name:'search'});
 };
 
-render();
+(async () => {
+  try{
+    const r = await fetch('config.json?t=' + Date.now(), {cache:'no-store'});
+    if (r.ok) cfg = await r.json();
+  }catch{}
+  if (!apiKey && cfg.apiKey) apiKey = cfg.apiKey;
+  if (!region) region = cfg.region || 'SA';
+  if (cfg.announcement){
+    const b = document.createElement('div');
+    b.textContent = cfg.announcement;
+    b.style.cssText = 'background:var(--accent);color:#0f0f0f;padding:10px 16px;border-radius:10px;margin:12px 0;font-weight:600;line-height:1.6';
+    document.getElementById('view').before(b);
+    b.style.marginInline = 'calc(var(--side) + 24px) 24px';
+    if (matchMedia('(max-width:800px)').matches) b.style.margin = '64px 12px 0';
+  }
+  render();
+})();
 </script>
 </body>
 </html>
